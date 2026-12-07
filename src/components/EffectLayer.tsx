@@ -60,7 +60,7 @@ export default function EffectLayer({ scene, onNextScene, children }: EffectLaye
         aria-label="Change wallpaper"
         title="Change wallpaper"
         onClick={onNextScene}
-        className="absolute right-4 bottom-4 z-20 grid size-9 place-items-center rounded-full bg-white/10 text-white/60 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-white/20 hover:text-white focus-visible:ring-2 focus-visible:ring-fuchsia-200 focus-visible:outline-none active:scale-90"
+        className="absolute bottom-4 left-4 z-20 grid size-9 place-items-center rounded-full bg-white/10 text-white/60 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-white/20 hover:text-white focus-visible:ring-2 focus-visible:ring-fuchsia-200 focus-visible:outline-none active:scale-90"
       >
         <ImageIcon className="size-4" />
       </button>
