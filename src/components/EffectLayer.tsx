@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ImageIcon } from 'lucide-react';
-import { Ripple } from 'honestui/shaders';
+import { useReducedMotion } from 'motion/react';
 import ClickSpark from '@/components/ClickSpark';
+import { windUrl } from '@/lib/media';
 import type { Scene } from '@/lib/scenes';
 
 const SIZES = [
@@ -25,6 +26,8 @@ interface EffectLayerProps {
 
 export default function EffectLayer({ scene, onNextScene, children }: EffectLayerProps) {
   const [size, setSize] = useState(pickSize);
+  const reduce = useReducedMotion();
+  const poster = `/${scene.name}-${size}.jpg`;
 
   useEffect(() => {
     const onResize = () => setSize(pickSize());
@@ -33,17 +36,23 @@ export default function EffectLayer({ scene, onNextScene, children }: EffectLaye
   }, []);
 
   return (
-    <Ripple
-      src={`/${scene.name}-${size}.jpg`}
-      alt=""
-      className={`h-dvh bg-[#efe8dc] ${scene.light ? 'scene-light' : ''}`}
-      trigger="click"
-      strength={30}
-      wavelength={34}
-      rippleSpeed={260}
-    >
-      {/* Content scrolls inside the fixed-height ripple so the background stays put and clicks still reach it. */}
-      <div className="h-full overflow-x-hidden overflow-y-auto">
+    <div className={`relative h-dvh overflow-hidden bg-[#efe8dc] ${scene.light ? 'scene-light' : ''}`}>
+      {reduce ? (
+        <img src={poster} alt="" className="absolute inset-0 size-full object-cover" />
+      ) : (
+        <video
+          key={`${scene.name}-${size}`}
+          src={windUrl(scene.name, size)}
+          poster={poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
+      <div className="relative z-10 h-full overflow-x-hidden overflow-y-auto">
         <ClickSpark
           sparkColor={['#ffffff', '#f5d0fe', '#c4b5fd']}
           sparkCount={10}
@@ -60,10 +69,10 @@ export default function EffectLayer({ scene, onNextScene, children }: EffectLaye
         aria-label="Change wallpaper"
         title="Change wallpaper"
         onClick={onNextScene}
-        className="absolute bottom-4 left-4 z-20 grid size-9 place-items-center rounded-full bg-white/10 text-white/60 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-white/20 hover:text-white focus-visible:ring-2 focus-visible:ring-fuchsia-200 focus-visible:outline-none active:scale-90"
+        className="absolute bottom-4 left-4 z-30 grid size-10 place-items-center rounded-full bg-[#f7f1e6]/85 text-[#3a2c26] shadow-md ring-1 ring-[#3a2c26]/25 backdrop-blur-md transition hover:bg-[#f7f1e6] focus-visible:ring-2 focus-visible:ring-[#8a4a5f] focus-visible:outline-none active:scale-90"
       >
         <ImageIcon className="size-4" />
       </button>
-    </Ripple>
+    </div>
   );
 }

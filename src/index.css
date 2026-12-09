@@ -3,7 +3,13 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@source inline("relative isolate overflow-hidden absolute inset-0 size-full z-10");
+/* Classes used inside honestui Ripple (node_modules isn't scanned by Tailwind). */
+@source inline("relative isolate overflow-hidden absolute inset-0 size-full z-10 object-cover transition-opacity duration-300 opacity-0 opacity-100");
+
+html {
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 /* Light wallpapers: every white / fuchsia utility reads these vars, so the UI turns to dark ink. */
 .scene-light {

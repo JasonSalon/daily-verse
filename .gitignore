@@ -25,3 +25,6 @@ dist-ssr
 
 .cache
 graphify-out
+
+# Wind loops are hosted on Cloudflare R2 (see src/lib/media.ts).
+public/*-wind-*.mp4

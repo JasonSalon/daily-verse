@@ -1,4 +1,6 @@
-// Each scene ships as public/<name>-<size>.jpg in 9x16, 3x4, 4x3 and 16x9.
+// Each scene ships as:
+//   public/<name>-<size>.jpg          (still / poster)
+//   public/<name>-wind-<size>.mp4     (looping breeze)
 // Light scenes switch the UI to dark ink via the .scene-light class in index.css.
 export type Scene = { name: string; light: boolean };
 
