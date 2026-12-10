@@ -7,13 +7,14 @@ import PhoneWidgets from '@/components/PhoneWidgets';
 import TiltCard from '@/components/TiltCard';
 import VerseCard from '@/components/VerseCard';
 import { useNow } from '@/hooks/useNow';
-import { dateKey } from '@/lib/dailyVerse';
+import { dateKey, getDailyVerse } from '@/lib/dailyVerse';
 import { sceneFor } from '@/lib/scenes';
 
 export default function App() {
   const now = useNow();
   const [skip, setSkip] = useState(0);
-  const scene = sceneFor(now, skip);
+  const verse = getDailyVerse(now);
+  const scene = sceneFor(verse, skip);
 
   return (
     <MotionConfig reducedMotion="user">

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { getDailyVerse } from '@/lib/dailyVerse';
+import { holidayMap, holidaysOn } from '@/lib/holidays';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
@@ -12,15 +14,40 @@ function buildMonth(year: number, month: number) {
   return Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
 }
 
+/** Browse months and tap days for holiday + verse details. App “today” never changes. */
 export default function Calendar({ today }: { today: Date }) {
   const reduce = useReducedMotion();
   const [view, setView] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-  const [selected, setSelected] = useState(today);
   const [direction, setDirection] = useState(0);
+  const [selected, setSelected] = useState(today);
 
-  const days = buildMonth(view.getFullYear(), view.getMonth());
-  const monthKey = `${view.getFullYear()}-${view.getMonth()}`;
+  const year = view.getFullYear();
+  const days = buildMonth(year, view.getMonth());
+  const monthKey = `${year}-${view.getMonth()}`;
   const title = view.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const holidays = holidayMap(year - 1, year, year + 1);
+  const seen = new Set<string>();
+  const monthHolidays = days
+    .filter(d => d.getMonth() === view.getMonth())
+    .flatMap(d => holidaysOn(holidays, d))
+    .filter(h => {
+      const key = `${h.name}-${h.date.getDate()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  const selectedHolidays = holidaysOn(holidays, selected);
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const selectedStart = new Date(selected.getFullYear(), selected.getMonth(), selected.getDate());
+  const canShowVerse = selectedStart.getTime() <= todayStart.getTime();
+  const selectedVerse = canShowVerse ? getDailyVerse(selected) : null;
+  const selectedLabel = selected.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  });
 
   const shift = (delta: number) => {
     setDirection(delta);
@@ -107,19 +134,28 @@ export default function Calendar({ today }: { today: Date }) {
               const inMonth = day.getMonth() === view.getMonth();
               const isToday = sameDay(day, today);
               const isSelected = sameDay(day, selected);
+              const dayHolidays = holidaysOn(holidays, day);
+              const holidayLabel = dayHolidays.map(h => h.name).join(', ');
               return (
                 <motion.button
                   key={day.toISOString()}
                   type="button"
                   onClick={() => setSelected(day)}
                   whileHover={{ scale: 1.12 }}
-                  whileTap={{ scale: 0.8 }}
+                  whileTap={{ scale: 0.85 }}
                   transition={{ type: 'spring', stiffness: 500, damping: 15 }}
                   aria-pressed={isSelected}
                   aria-current={isToday ? 'date' : undefined}
-                  className={`relative aspect-square rounded-full text-sm tabular-nums ${
+                  aria-label={[
+                    day.toLocaleDateString(undefined, { dateStyle: 'full' }),
+                    holidayLabel
+                  ]
+                    .filter(Boolean)
+                    .join('. ')}
+                  title={holidayLabel || undefined}
+                  className={`relative grid aspect-square place-items-center rounded-full text-sm tabular-nums ${
                     inMonth ? 'text-white' : 'text-white/25'
-                  } ${isToday ? 'font-bold' : ''}`}
+                  } ${isToday ? 'font-bold' : ''} ${dayHolidays.length && inMonth ? 'font-semibold' : ''}`}
                 >
                   {isSelected && (
                     <motion.span
@@ -128,6 +164,7 @@ export default function Calendar({ today }: { today: Date }) {
                       transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                     />
                   )}
+                  <span className="relative">{day.getDate()}</span>
                   {isToday && (
                     <motion.span
                       className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-fuchsia-200"
@@ -135,13 +172,56 @@ export default function Calendar({ today }: { today: Date }) {
                       transition={{ duration: 2, repeat: Infinity }}
                     />
                   )}
-                  <span className="relative">{day.getDate()}</span>
+                  {!isToday && dayHolidays.length > 0 && (
+                    <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-amber-200/90" />
+                  )}
+                  {isToday && dayHolidays.length > 0 && (
+                    <span className="absolute bottom-1 left-[calc(50%+5px)] size-1 -translate-x-1/2 rounded-full bg-amber-200/90" />
+                  )}
                 </motion.button>
               );
             })}
           </motion.div>
         </AnimatePresence>
       </div>
+
+      <div className="mt-4 space-y-2 border-t border-white/10 pt-3">
+        <p className="text-xs tracking-wider text-white/50 uppercase">{selectedLabel}</p>
+        {selectedHolidays.length > 0 ? (
+          <p className="text-sm font-semibold text-amber-100/95">
+            {selectedHolidays.map(h => h.name).join(' · ')}
+          </p>
+        ) : (
+          <p className="text-sm text-white/45">No religious holiday</p>
+        )}
+        {selectedVerse && (
+          <blockquote className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
+            <cite className="not-italic text-xs font-bold text-fuchsia-100">{selectedVerse.ref} KJV</cite>
+            <p className="mt-1 font-serif text-sm leading-snug text-white/85">{selectedVerse.text}</p>
+          </blockquote>
+        )}
+      </div>
+
+      {monthHolidays.length > 0 && (
+        <ul className="mt-4 space-y-1.5 border-t border-white/10 pt-3">
+          {monthHolidays.map(h => (
+            <li key={`${h.name}-${h.date.toISOString()}`}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelected(h.date);
+                  setView(new Date(h.date.getFullYear(), h.date.getMonth(), 1));
+                  setDirection(0);
+                }}
+                className="flex w-full items-baseline gap-2 text-left text-xs hover:text-white"
+              >
+                <span className="w-8 shrink-0 tabular-nums text-amber-100/90">{h.date.getDate()}</span>
+                <span className="text-white/75">{h.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
