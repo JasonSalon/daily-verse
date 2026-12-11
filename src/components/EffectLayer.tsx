@@ -28,6 +28,8 @@ export default function EffectLayer({ scene, onNextScene, children }: EffectLaye
   const [size, setSize] = useState(pickSize);
   const reduce = useReducedMotion();
   const poster = `/${scene.name}-${size}.jpg`;
+  const video = windUrl(scene.name, size);
+  const [playing, setPlaying] = useState<string | null>(null);
 
   useEffect(() => {
     const onResize = () => setSize(pickSize());
@@ -37,19 +39,18 @@ export default function EffectLayer({ scene, onNextScene, children }: EffectLaye
 
   return (
     <div className={`relative h-dvh overflow-hidden bg-[#efe8dc] ${scene.light ? 'scene-light' : ''}`}>
-      {reduce ? (
-        <img src={poster} alt="" className="absolute inset-0 size-full object-cover" />
-      ) : (
+      <img src={poster} alt="" className="absolute inset-0 size-full object-cover" />
+      {!reduce && (
         <video
-          key={`${scene.name}-${size}`}
-          src={windUrl(scene.name, size)}
-          poster={poster}
+          key={video}
+          src={video}
           autoPlay
           muted
           loop
           playsInline
           aria-hidden
-          className="absolute inset-0 size-full object-cover"
+          onPlaying={() => setPlaying(video)}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${playing === video ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
       <div className="relative z-10 h-full overflow-x-hidden overflow-y-auto">

@@ -23,6 +23,28 @@ html {
   filter: none;
 }
 
+/* Thin glass scrollbar for dialogs. Chrome drops the -webkit rules when scrollbar-color is set, so that is Firefox-only. */
+@supports not selector(::-webkit-scrollbar) {
+  .glass-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+  }
+}
+.glass-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.glass-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 20px 0;
+}
+.glass-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.3);
+}
+.glass-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.5);
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

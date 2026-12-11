@@ -33,6 +33,13 @@ function Sheet({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  useEffect(() => {
+    const roots = [document.documentElement, document.body];
+    const prev = roots.map(el => el.style.overflow);
+    roots.forEach(el => (el.style.overflow = 'hidden'));
+    return () => roots.forEach((el, i) => (el.style.overflow = prev[i]));
+  }, []);
+
   return (
     <motion.div
       role="dialog"
@@ -41,7 +48,7 @@ function Sheet({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/45 p-4 sm:items-center"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4"
       onClick={onClose}
     >
       <motion.div
@@ -50,7 +57,7 @@ function Sheet({
         exit={{ opacity: 0, y: 16 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
         onClick={e => e.stopPropagation()}
-        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-[#3a2c26]/55 p-5 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-xl"
+        className="max-h-[85dvh] w-full max-w-sm glass-scroll overflow-y-auto overscroll-contain rounded-3xl bg-[#3a2c26]/55 p-5 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-xl"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold tracking-[0.2em] text-white/70 uppercase">{title}</h2>
@@ -81,12 +88,7 @@ export default function PhoneWidgets({ now }: { now: Date }) {
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="flex w-full max-w-sm items-start gap-3 sm:hidden"
-      >
+      <div className="flex w-full max-w-sm items-start gap-3 sm:hidden">
         <motion.button
           layout
           type="button"
@@ -141,7 +143,7 @@ export default function PhoneWidgets({ now }: { now: Date }) {
           </span>
           <span className="text-xl leading-none font-semibold tabular-nums">{now.getDate()}</span>
         </button>
-      </motion.div>
+      </div>
 
       {createPortal(
         <AnimatePresence>
